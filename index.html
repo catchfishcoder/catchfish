@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catchfish</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#35d4de">
+
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  font-family:system-ui,sans-serif;
+  background:#0b1f23;
+  color:white;
+}
+.app{
+  max-width:420px;
+  margin:auto;
+  padding:16px;
+}
+header{
+  text-align:center;
+  margin-bottom:16px;
+}
+header img{
+  width:96px;
+  height:96px;
+  border-radius:20px;
+}
+button,input,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:none;
+  margin-bottom:8px;
+}
+button{
+  background:#0ea5a4;
+  color:white;
+  font-weight:bold;
+}
+.row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.fish{
+  flex:1 1 45%;
+  height:60px;
+  border-radius:14px;
+  box-shadow:0 6px rgba(0,0,0,.4);
+}
+.small{
+  background:#334155;
+}
+.entry{
+  background:white;
+  color:black;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:6px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <img src="icon.png" alt="Catchfish icon">
+  <h1>Catchfish</h1>
+</header>
+
+<input id="sessionName" placeholder="Session name">
+<button onclick="startSession()">Start session</button>
+
+<textarea id="note" placeholder="Note for next catch"></textarea>
+
+<div class="row" id="speciesButtons"></div>
+
+<button class="small" onclick="editSpecies()">Edit species names</button>
+<button class="small" onclick="undo()">Undo last</button>
+
+<div id="log"></div>
+
+</div>
+
+<script>
+/* DEFAULT SPECIES */
+let defaultSpecies = [
+  "Gardon",
+  "Barbo",
+  "Carpa",
+  "Siluro",
+  "Peixe-Gato"
+];
+
+let species = JSON.parse(localStorage.getItem("species")) || defaultSpecies;
+let session = JSON.parse(localStorage.getItem("catchfish")) || null;
+
+function startSession(){
+  session = {
+    name: sessionName.value || "Unnamed session",
+    entries:[]
+  };
+  save();
+}
+
+function logFish(name){
+  if(!session) return alert("Start a session first");
+  session.entries.unshift({
+    species:name,
+    time:new Date().toLocaleString(),
+    note:note.value
+  });
+  note.value="";
+  save();
+}
+
+function undo(){
+  if(session && session.entries.length){
+    session.entries.shift();
+    save();
+  }
+}
+
+function editSpecies(){
+  let updated=[];
+  for(let s of species){
+    let n = prompt("Edit species name:", s);
+    if(n && n.trim()) updated.push(n.trim());
+  }
+  if(updated.length){
+    species = updated;
+    localStorage.setItem("species",JSON.stringify(species));
+    renderSpecies();
+  }
+}
+
+function save(){
+  localStorage.setItem("catchfish",JSON.stringify(session));
+  renderLog();
+}
+
+function renderSpecies(){
+  speciesButtons.innerHTML="";
+  species.forEach(s=>{
+    let b=document.createElement("button");
+    b.className="fish";
+    b.textContent=s;
+    b.onclick=()=>logFish(s);
+    speciesButtons.appendChild(b);
+  });
+}
+
+function renderLog(){
+  log.innerHTML="";
+  if(!session) return;
+  session.entries.forEach(e=>{
+    log.innerHTML+=`
+      <div class="entry">
+        <b>${e.species}</b><br>
+        ${e.time}<br>
+        ${e.note || ""}
+      </div>`;
+  });
+}
+
+renderSpecies();
+renderLog();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Catchfish",
+  "short_name": "Catchfish",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#35d4de",
+  "theme_color": "#35d4de",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
